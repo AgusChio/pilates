@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  --color-marca-50: #fbf6f3;
+  --color-marca-100: #f5e8e1;
+  --color-marca-200: #ebcfc2;
+  --color-marca-300: #dcae9b;
+  --color-marca-400: #cb8a72;
+  --color-marca-500: #b96e55;
+  --color-marca-600: #a05943;
+  --color-marca-700: #824737;
+  --color-marca-800: #673a2f;
+  --color-marca-900: #4c2c24;
+
+  --animate-aparecer: aparecer 180ms ease-out;
+  --animate-subir: subir 220ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes aparecer {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes subir {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* Colores semánticos: cambian solos entre modo claro y oscuro. */
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-borde: var(--borde);
+  --color-texto: var(--texto);
+  --color-tenue: var(--tenue);
+  --color-suave: var(--suave);
+  --color-acento: var(--acento);
+}
+
+:root {
+  --fondo: #f7f4f0;
+  --superficie: #ffffff;
+  --superficie-2: #f2eee9;
+  --borde: #e8e2db;
+  --texto: #221d1a;
+  --tenue: #6f665f;
+  --suave: #948a82;
+  --acento: #a05943;
+  color-scheme: light;
+}
+
+.dark {
+  --fondo: #11100f;
+  --superficie: #1a1817;
+  --superficie-2: #24211f;
+  --borde: #2f2b28;
+  --texto: #f3eee9;
+  --tenue: #aba39c;
+  --suave: #8c847d;
+  --acento: #dca38d;
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-fondo font-sans text-texto antialiased;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-xl border border-borde bg-superficie px-3.5 py-2.5 text-sm text-texto outline-none transition placeholder:text-suave focus:border-marca-400 focus:ring-4 focus:ring-marca-500/15 disabled:cursor-not-allowed disabled:bg-superficie-2 disabled:text-tenue;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-semibold text-tenue;
+  }
+}
+
+.titulo-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--borde); border-radius: 999px; border: 2px solid var(--fondo); }
+html { scrollbar-gutter: stable; }
