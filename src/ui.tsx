@@ -245,8 +245,8 @@ export function Modal({
       <div className={`flex max-h-[100dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-borde bg-superficie shadow-2xl sm:max-h-[85dvh] sm:rounded-3xl ${ancho}`}>
         <div className="flex shrink-0 items-start justify-between gap-4 px-5 pb-2 pt-5">
           <div className="min-w-0">
-            <h3 className="titulo-display truncate text-xl font-semibold">{titulo}</h3>
-            {subtitulo && <div className="mt-0.5 truncate text-sm text-tenue">{subtitulo}</div>}
+            <h3 className="titulo-display text-xl font-semibold leading-tight">{titulo}</h3>
+            {subtitulo && <div className="mt-0.5 text-sm text-tenue">{subtitulo}</div>}
           </div>
           <BotonIcono icono={X} etiqueta="Cerrar" onClick={onCerrar} className="-mr-2" />
         </div>

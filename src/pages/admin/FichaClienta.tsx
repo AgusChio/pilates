@@ -64,7 +64,8 @@ export default function FichaClienta({ id, onCerrar }: { id: Id<"clientas">; onC
           <Cargando />
         ) : (
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center gap-4 rounded-3xl bg-superficie-2 p-4">
+            <div className="flex flex-col gap-3 rounded-3xl bg-superficie-2 p-4 sm:flex-row sm:items-center">
+              <div className="flex min-w-0 flex-1 items-center gap-4">
               <Avatar nombre={c.nombre} tamano="size-14" />
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -87,9 +88,8 @@ export default function FichaClienta({ id, onCerrar }: { id: Id<"clientas">; onC
                   Últimas reservas: {plural(c.asistencias, "presente", "presentes")} · {plural(c.ausencias, "ausente", "ausentes")}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <LinkWhatsApp telefono={c.telefono} mensaje={`Hola ${c.nombre.split(" ")[0]}!`} />
               </div>
+              <LinkWhatsApp telefono={c.telefono} mensaje={`Hola ${c.nombre.split(" ")[0]}!`} />
             </div>
 
             {c.notas && (
