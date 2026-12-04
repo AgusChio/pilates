@@ -16,7 +16,7 @@ export default function Profesores() {
   return (
     <div>
       <Titulo
-        subtitulo="Cargá el DNI de cada profe para que pueda ingresar y ver sus clases y alumnas."
+        subtitulo="Al crear un profe le das el DNI y una clave. Con eso entra a ver sus clases y alumnas."
         accion={
           <Boton icono={Plus} onClick={() => setEditando("nuevo")}>
             Nuevo profe
@@ -80,6 +80,7 @@ function FormProfesor({ profesor, onCerrar }: { profesor: Doc<"profesores"> | nu
   const [color, setColor] = useState(profesor?.color ?? COLORES[0]);
   const [activo, setActivo] = useState(profesor?.activo ?? true);
   const [nuevaClave, setNuevaClave] = useState("");
+  const [clave, setClave] = useState("");
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -92,6 +93,7 @@ function FormProfesor({ profesor, onCerrar }: { profesor: Doc<"profesores"> | nu
           dni: dni.trim() || undefined,
           color,
           activo,
+          clave: profesor?.userId ? undefined : clave.trim() || undefined,
         }),
       "Profe guardado",
     );
@@ -104,19 +106,24 @@ function FormProfesor({ profesor, onCerrar }: { profesor: Doc<"profesores"> | nu
         <Campo label="Nombre">
           <input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
         </Campo>
-        <div className="grid grid-cols-2 gap-3">
-          <Campo label="DNI">
-            <input className="input" inputMode="numeric" value={dni} onChange={(e) => setDni(e.target.value)} disabled={!!profesor?.userId} placeholder="Para su acceso" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Campo label="DNI" ayuda={profesor?.userId ? undefined : "Es el usuario con el que entra"}>
+            <input className="input" inputMode="numeric" value={dni} onChange={(e) => setDni(e.target.value)} disabled={!!profesor?.userId} required={!profesor} />
           </Campo>
           <Campo label="Teléfono">
             <input className="input" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
           </Campo>
         </div>
+        {!profesor?.userId && (
+          <Campo label="Clave temporal" ayuda="Se la pasás al profe. Al entrar, elige su contraseña.">
+            <input className="input" autoComplete="off" value={clave} onChange={(e) => setClave(e.target.value)} required={!profesor} minLength={4} />
+          </Campo>
+        )}
         <div className="flex items-start gap-2 rounded-2xl bg-superficie-2 px-4 py-3 text-xs text-tenue">
           <Link2 className="mt-0.5 size-3.5 shrink-0" />
           {profesor?.userId
-            ? "Ya tiene su cuenta vinculada. Ingresa con su DNI y ve sus clases y alumnas."
-            : "Con el DNI cargado, el profe entra a la web, elige Crear cuenta con ese DNI y queda vinculado como profe."}
+            ? "Ya tiene su cuenta. Entra con su DNI y ve sus clases y alumnas."
+            : "Al guardar se crea la cuenta. Nadie puede registrarse solo."}
         </div>
         <div>
           <span className="label">Color en la agenda</span>

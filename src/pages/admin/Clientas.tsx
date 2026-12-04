@@ -57,12 +57,12 @@ export default function Clientas() {
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-suave" />
           <input className="input pl-10" placeholder="Buscar por nombre, DNI o teléfono" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex min-w-0 gap-1.5 overflow-x-auto pb-1 sm:flex-wrap">
           {FILTROS.map(([f, texto]) => (
             <button
               key={f}
               onClick={() => setFiltro(f)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 filtro === f ? "bg-texto text-fondo" : "border border-borde bg-superficie text-tenue hover:text-texto"
               }`}
             >
@@ -77,35 +77,35 @@ export default function Clientas() {
       ) : filtradas.length === 0 ? (
         <Vacio icono={Users}>No hay clientas para mostrar</Vacio>
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-borde bg-superficie">
-          <ul className="divide-y divide-borde">
-            {filtradas.map((c) => (
-              <li
-                key={c._id}
+        <ul className="grid gap-2">
+          {filtradas.map((c) => (
+            <li key={c._id} className="flex items-center gap-2 rounded-2xl border border-borde bg-superficie p-3">
+              <button
+                type="button"
                 onClick={() => setAbierta(c._id)}
-                className="flex cursor-pointer items-center gap-3 px-4 py-3 transition hover:bg-superficie-2 sm:gap-4 sm:px-5"
+                className="flex min-w-0 flex-1 items-center gap-3 text-left"
               >
                 <Avatar nombre={c.nombre} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2">
-                    <span className="truncate font-semibold">{c.nombre}</span>
+                  <div className="truncate font-semibold">{c.nombre}</div>
+                  <div className="mt-0.5 truncate text-xs text-tenue">
+                    DNI {c.dni} · {c.telefono}
+                    {c.plan ? ` · ${c.plan.nombre}` : ""}
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <EstadoBadge estado={c.estado} />
+                    {c.vencimiento && <span className="text-[11px] text-suave">vence {formatoFechaCorta(c.vencimiento)}</span>}
                     {!c.userId && <span className="text-[11px] text-suave">sin cuenta</span>}
                   </div>
-                  <div className="text-xs text-tenue">
-                    DNI {c.dni}
-                    {c.plan && ` · ${c.plan.nombre}`}
-                    {c.vencimiento && ` · vence ${formatoFechaCorta(c.vencimiento)}`}
-                  </div>
                 </div>
-                <div className="hidden md:block">
-                  <LinkWhatsApp chico telefono={c.telefono} mensaje={`Hola ${c.nombre.split(" ")[0]}!`} />
-                </div>
-                <EstadoBadge estado={c.estado} />
-                <ChevronRight className="hidden size-4 text-suave sm:block" />
-              </li>
-            ))}
-          </ul>
-        </div>
+                <ChevronRight className="size-4 shrink-0 text-suave" />
+              </button>
+              <div className="hidden shrink-0 sm:block">
+                <LinkWhatsApp chico telefono={c.telefono} mensaje={`Hola ${c.nombre.split(" ")[0]}!`} />
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
       {abierta && <FichaClienta id={abierta} onCerrar={() => setAbierta(null)} />}
       {creando && (

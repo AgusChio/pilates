@@ -64,13 +64,13 @@ export default function AppShell<T extends string>({
   const estudio = config?.nombreEstudio ?? "";
 
   return (
-    <div className="min-h-screen md:flex">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-borde bg-superficie px-4 py-5 md:flex">
+    <div className="flex h-dvh overflow-hidden md:flex-row">
+      <aside className="hidden h-dvh w-64 shrink-0 flex-col border-r border-borde bg-superficie px-4 py-5 md:flex">
         <div className="mb-8 flex items-center gap-3 px-2">
           <Logo />
           <div className="titulo-display min-w-0 truncate text-lg font-semibold leading-tight">{estudio}</div>
         </div>
-        <nav className="flex-1 space-y-1">
+        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto">
           {menu.map(({ id, texto, icono: Icono }) => (
             <button
               key={id}
@@ -97,7 +97,8 @@ export default function AppShell<T extends string>({
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-borde bg-superficie/85 px-4 py-2.5 backdrop-blur-lg md:hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <header className="z-30 flex shrink-0 items-center justify-between border-b border-borde bg-superficie px-4 py-2.5 md:hidden">
         <div className="flex items-center gap-2.5">
           <Logo className="size-8" />
           <span className="titulo-display font-semibold">{estudio}</span>
@@ -108,11 +109,12 @@ export default function AppShell<T extends string>({
         </div>
       </header>
 
-      <main className="min-w-0 flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8">
+      <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-5 md:px-8 md:py-8">
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
 
       <NavegacionMovil menu={menu} actual={actual} onCambiar={onCambiar} />
+      </div>
     </div>
   );
 }
@@ -136,21 +138,19 @@ function NavegacionMovil<T extends string>({
       key={key}
       onClick={onClick}
       aria-current={activo ? "page" : undefined}
-      className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-semibold ${activo ? "text-acento" : "text-suave"}`}
+      className={`flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2.5 text-[10px] font-semibold leading-tight ${activo ? "text-acento" : "text-suave"}`}
     >
-      <Icono className="size-5" strokeWidth={activo ? 2.2 : 1.8} />
-      {texto}
+      <Icono className="size-5 shrink-0" strokeWidth={activo ? 2.2 : 1.8} />
+      <span className="w-full truncate text-center">{texto}</span>
     </button>
   );
 
   return (
-    <>
+    <div className="relative z-40 shrink-0 md:hidden">
       {masAbierto && (
-        <div className="fixed inset-0 z-40 animate-aparecer bg-black/30 md:hidden" onClick={() => setMasAbierto(false)}>
-          <div
-            className="absolute inset-x-3 bottom-[76px] animate-subir rounded-3xl border border-borde bg-superficie p-2 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <>
+          <div className="fixed inset-0 z-40 bg-black/30" onClick={() => setMasAbierto(false)} />
+          <div className="absolute inset-x-3 bottom-full z-50 mb-2 animate-subir rounded-3xl border border-borde bg-superficie p-2 shadow-2xl">
             {resto.map(({ id, texto, icono: Icono }) => (
               <button
                 key={id}
@@ -167,9 +167,9 @@ function NavegacionMovil<T extends string>({
               </button>
             ))}
           </div>
-        </div>
+        </>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-borde bg-superficie/90 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
+      <nav className="relative z-50 flex border-t border-borde bg-superficie px-1 pb-[env(safe-area-inset-bottom)]">
         {principales.map(({ id, texto, icono }) =>
           boton(actual === id && !masAbierto, icono, texto, () => {
             onCambiar(id);
@@ -178,7 +178,7 @@ function NavegacionMovil<T extends string>({
         )}
         {resto.length > 0 && boton(enResto || masAbierto, MoreHorizontal, "Más", () => setMasAbierto(!masAbierto), "mas")}
       </nav>
-    </>
+    </div>
   );
 }
 
@@ -192,9 +192,9 @@ export function Titulo({
   accion?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="titulo-display text-3xl font-semibold md:text-4xl">{children}</h1>
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="titulo-display text-2xl font-semibold sm:text-3xl md:text-4xl">{children}</h1>
         {subtitulo && <p className="mt-1 text-sm text-tenue">{subtitulo}</p>}
       </div>
       {accion && <div className="flex flex-wrap items-center gap-2">{accion}</div>}

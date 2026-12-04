@@ -1,8 +1,46 @@
 import { ConvexError, v } from "convex/values";
-import { internalMutation, mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 import { components } from "./_generated/api";
 import { requerirAdmin, requerirUsuario, usuarioActual } from "./lib/permisos";
 import { hashClave, MAX_INTENTOS_CLAVE_TEMPORAL, MIN_CLAVE_TEMPORAL } from "./lib/claves";
+
+/** Crea un usuario con clave temporal. La primera vez que entra tiene que elegir su contraseña. */
+export async function crearCuenta(
+  ctx: MutationCtx,
+  datos: {
+    username: string;
+    nombre: string;
+    clave: string;
+    rol: "clienta" | "profe";
+    clientaId?: Id<"clientas">;
+    profesorId?: Id<"profesores">;
+  },
+) {
+  const username = datos.username.trim().toLowerCase();
+  const clave = datos.clave.trim();
+  if (!username) throw new ConvexError("El DNI es obligatorio");
+  if (clave.length < MIN_CLAVE_TEMPORAL) {
+    throw new ConvexError(`La clave temporal debe tener al menos ${MIN_CLAVE_TEMPORAL} caracteres`);
+  }
+  const tomado = await ctx.runQuery(components.authUsername.public.getUserIdByUsername, { username });
+  if (tomado) throw new ConvexError("Ya existe una cuenta con ese DNI");
+  const userId = await ctx.db.insert("users", {
+    rol: datos.rol,
+    nombre: datos.nombre,
+    clientaId: datos.clientaId,
+    profesorId: datos.profesorId,
+    claveInicialHash: await hashClave(clave),
+    intentosClaveInicial: 0,
+    debeCambiarClave: true,
+  });
+  const r = await ctx.runMutation(components.authUsername.public.setUsername, { userId, username });
+  if (!r.success) {
+    await ctx.db.delete("users", userId);
+    throw new ConvexError("No se pudo crear la cuenta. Revisá el DNI.");
+  }
+  return userId;
+}
 
 export const crearUsuario = internalMutation({
   args: { method: v.object({ name: v.string(), profile: v.any() }) },
@@ -210,6 +248,34 @@ export const establecerClaveNueva = mutation({
       intentosClaveInicial: undefined,
       debeCambiarClave: undefined,
     });
+  },
+});
+
+/** Borra clientas, sus cuentas, reservas y pagos. No toca al admin, los profes, los horarios ni los planes. */
+export const reiniciarClientas = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const clientas = await ctx.db.query("clientas").collect();
+    for (const clienta of clientas) {
+      if (clienta.userId) {
+        const user = await ctx.db.get("users", clienta.userId);
+        if (user && user.rol !== "admin") {
+          await ctx.runMutation(components.authUsername.public.deleteUsername, { userId: user._id });
+          await ctx.db.delete("users", user._id);
+        } else if (user) {
+          await ctx.db.patch("users", user._id, { clientaId: undefined });
+        }
+      }
+      await ctx.db.delete("clientas", clienta._id);
+    }
+    for (const user of await ctx.db.query("users").collect()) {
+      if (user.rol !== "clienta") continue;
+      await ctx.runMutation(components.authUsername.public.deleteUsername, { userId: user._id });
+      await ctx.db.delete("users", user._id);
+    }
+    for (const reserva of await ctx.db.query("reservas").collect()) await ctx.db.delete("reservas", reserva._id);
+    for (const pago of await ctx.db.query("pagos").collect()) await ctx.db.delete("pagos", pago._id);
+    return `Se borraron ${clientas.length} clientas, con sus reservas y pagos`;
   },
 });
 

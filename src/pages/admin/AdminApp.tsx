@@ -4,6 +4,7 @@ import {
   CalendarDays,
   GraduationCap,
   LayoutDashboard,
+  CircleHelp,
   Settings,
   Tag,
   Users,
@@ -19,8 +20,9 @@ import Horarios from "./Horarios";
 import Profesores from "./Profesores";
 import Planes from "./Planes";
 import Ajustes from "./Ajustes";
+import Ayuda from "../Ayuda";
 
-export type Seccion = "panel" | "agenda" | "clientas" | "pagos" | "horarios" | "profesores" | "planes" | "ajustes";
+export type Seccion = "panel" | "agenda" | "clientas" | "pagos" | "horarios" | "profesores" | "planes" | "ajustes" | "ayuda";
 
 const MENU: ItemMenu<Seccion>[] = [
   { id: "panel", texto: "Resumen", icono: LayoutDashboard },
@@ -31,6 +33,7 @@ const MENU: ItemMenu<Seccion>[] = [
   { id: "profesores", texto: "Profes", icono: GraduationCap },
   { id: "planes", texto: "Planes", icono: Tag },
   { id: "ajustes", texto: "Ajustes", icono: Settings },
+  { id: "ayuda", texto: "Ayuda", icono: CircleHelp },
 ];
 
 export default function AdminApp({ yo }: { yo: Yo }) {
@@ -45,6 +48,7 @@ export default function AdminApp({ yo }: { yo: Yo }) {
       {seccion === "profesores" && <Profesores />}
       {seccion === "planes" && <Planes />}
       {seccion === "ajustes" && <Ajustes yoId={yo._id} />}
+      {seccion === "ayuda" && <Ayuda rol="admin" />}
     </AppShell>
   );
 }

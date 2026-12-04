@@ -6,6 +6,7 @@ import { obtenerConfig, requerirAdmin, requerirStaff } from "./lib/permisos";
 import { estadoMensualidad } from "./lib/mensualidad";
 import { hoy, sumarDias } from "./lib/fechas";
 import { normalizarDni } from "./lib/util";
+import { crearCuenta } from "./usuarios";
 
 export const listar = query({
   args: {},
@@ -23,8 +24,9 @@ export const guardar = mutation({
     dni: v.optional(v.string()),
     color: v.string(),
     activo: v.boolean(),
+    clave: v.optional(v.string()),
   },
-  handler: async (ctx, { id, ...datos }) => {
+  handler: async (ctx, { id, clave, ...datos }) => {
     await requerirAdmin(ctx);
     if (!datos.nombre.trim()) throw new ConvexError("El nombre es obligatorio");
     const dni = datos.dni ? normalizarDni(datos.dni) : undefined;
@@ -40,24 +42,39 @@ export const guardar = mutation({
         .unique();
       if (otro) throw new ConvexError(`Ese DNI ya es de ${otro.nombre}`);
     }
+    if (!id && dni && !clave?.trim()) {
+      const yaHayCuenta = await ctx.runQuery(components.authUsername.public.getUserIdByUsername, { username: dni });
+      if (!yaHayCuenta) throw new ConvexError("Poné una clave temporal para que el profe pueda entrar");
+    }
 
     const campos = { ...datos, nombre: datos.nombre.trim(), dni };
     const profesorId = id ?? (await ctx.db.insert("profesores", campos));
     if (id) await ctx.db.patch("profesores", id, campos);
 
-    // Si ya existe una cuenta con ese DNI, se vincula en el momento.
     if (dni && !actual?.userId) {
-      const userId = await ctx.runQuery(components.authUsername.public.getUserIdByUsername, {
-        username: dni,
-      });
-      if (userId) {
-        const user = await ctx.db.get("users", userId as Id<"users">);
+      const existente = await ctx.runQuery(components.authUsername.public.getUserIdByUsername, { username: dni });
+      if (existente) {
+        const user = await ctx.db.get("users", existente as Id<"users">);
         if (user) {
           await ctx.db.patch("profesores", profesorId, { userId: user._id });
           await ctx.db.patch("users", user._id, {
             profesorId,
             rol: user.rol === "admin" ? "admin" : "profe",
           });
+        }
+      } else if (clave?.trim()) {
+        try {
+          const userId = await crearCuenta(ctx, {
+            username: dni,
+            nombre: datos.nombre.trim(),
+            clave,
+            rol: "profe",
+            profesorId,
+          });
+          await ctx.db.patch("profesores", profesorId, { userId });
+        } catch (error) {
+          if (!id) await ctx.db.delete("profesores", profesorId);
+          throw error;
         }
       }
     }

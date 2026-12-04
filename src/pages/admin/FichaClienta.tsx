@@ -47,6 +47,7 @@ export default function FichaClienta({ id, onCerrar }: { id: Id<"clientas">; onC
   const eliminarPago = useMutation(api.pagos.eliminar);
   const cambiarActiva = useMutation(api.clientas.cambiarActiva);
   const blanquear = useMutation(api.usuarios.blanquearContrasena);
+  const crearAcceso = useMutation(api.clientas.crearAcceso);
   const cambiarAdmin = useMutation(api.usuarios.cambiarAdmin);
   const { ejecutar, cargando } = useAccion();
   const confirmar = useConfirmar();
@@ -162,6 +163,25 @@ export default function FichaClienta({ id, onCerrar }: { id: Id<"clientas">; onC
             </section>
 
             <section className="grid gap-4 border-t border-borde pt-5 md:grid-cols-2">
+              {!c.userId && (
+                <Campo label="Crear su acceso" ayuda="El usuario es el DNI. Con esta clave entra por primera vez.">
+                  <div className="flex gap-2">
+                    <input className="input" autoComplete="off" value={nuevaClave} onChange={(e) => setNuevaClave(e.target.value)} />
+                    <Boton
+                      variante="secundario"
+                      icono={KeyRound}
+                      disabled={cargando || nuevaClave.trim().length < 4}
+                      onClick={async () => {
+                        if (await ejecutar(() => crearAcceso({ id: c._id, clave: nuevaClave }), "Cuenta creada. Pasale el DNI y la clave.")) {
+                          setNuevaClave("");
+                        }
+                      }}
+                    >
+                      Crear
+                    </Boton>
+                  </div>
+                </Campo>
+              )}
               {c.userId && (
                 <Campo label="Dar clave temporal" ayuda="Si se la olvidó. Al entrar con esta clave va a tener que elegir una nueva.">
                   <div className="flex gap-2">
@@ -234,6 +254,7 @@ export function FormClienta({
   const [telefono, setTelefono] = useState(clienta?.telefono ?? "");
   const [dni, setDni] = useState(clienta?.dni ?? "");
   const [notas, setNotas] = useState(clienta?.notas ?? "");
+  const [clave, setClave] = useState("");
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -241,8 +262,8 @@ export function FormClienta({
     let creada: Id<"clientas"> | undefined;
     const ok = await ejecutar(async () => {
       if (clienta) await actualizar({ id: clienta._id, ...datos });
-      else creada = await crear(datos);
-    }, clienta ? "Datos guardados" : "Clienta creada");
+      else creada = await crear({ ...datos, clave });
+    }, clienta ? "Datos guardados" : "Clienta creada. Entra con su DNI y esa clave.");
     if (ok) onCerrar(creada);
   }
 
@@ -252,22 +273,22 @@ export function FormClienta({
         <Campo label="Nombre y apellido">
           <input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
         </Campo>
-        <div className="grid grid-cols-2 gap-3">
-          <Campo label="DNI">
-            <input className="input" value={dni} onChange={(e) => setDni(e.target.value)} required disabled={!!clienta?.userId} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Campo label="DNI" ayuda={clienta ? undefined : "Es el usuario con el que entra"}>
+            <input className="input" inputMode="numeric" value={dni} onChange={(e) => setDni(e.target.value)} required disabled={!!clienta?.userId} />
           </Campo>
           <Campo label="Teléfono">
             <input className="input" value={telefono} onChange={(e) => setTelefono(e.target.value)} required />
           </Campo>
         </div>
+        {!clienta && (
+          <Campo label="Clave temporal" ayuda="Se la pasás a la clienta. Al entrar, el sistema le pide que elija su contraseña.">
+            <input className="input" autoComplete="off" value={clave} onChange={(e) => setClave(e.target.value)} required minLength={4} />
+          </Campo>
+        )}
         <Campo label="Notas (lesiones, observaciones)" ayuda="Las ven también los profes en sus clases.">
           <textarea className="input" rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
         </Campo>
-        {!clienta && (
-          <p className="rounded-2xl bg-superficie-2 px-4 py-3 text-xs text-tenue">
-            Cuando la clienta se registre en la web con este DNI, su cuenta queda vinculada a esta ficha automáticamente.
-          </p>
-        )}
         <div className="flex justify-end gap-2">
           <Boton type="button" variante="fantasma" onClick={() => onCerrar()}>
             Cancelar

@@ -9,6 +9,7 @@ import {
   Clock,
   CreditCard,
   History,
+  CircleHelp,
   Receipt,
   UserRound,
   X,
@@ -21,13 +22,15 @@ import AppShell, { Titulo, type ItemMenu } from "../../components/AppShell";
 import MiCuenta from "../../components/MiCuenta";
 import { Boton, Cargando, Etiqueta, METODOS, Tarjeta, TituloTarjeta, useAccion, useConfirmar, Vacio } from "../../ui";
 import type { ClaseDelDia, Yo } from "../../tipos";
+import Ayuda from "../Ayuda";
 
-type Seccion = "reservar" | "clases" | "pagos" | "cuenta";
+type Seccion = "reservar" | "clases" | "pagos" | "cuenta" | "ayuda";
 const MENU: ItemMenu<Seccion>[] = [
   { id: "reservar", texto: "Reservar", icono: CalendarPlus },
-  { id: "clases", texto: "Mis clases", icono: CalendarCheck },
+  { id: "clases", texto: "Clases", icono: CalendarCheck },
   { id: "pagos", texto: "Pagos", icono: Receipt },
-  { id: "cuenta", texto: "Mi cuenta", icono: UserRound },
+  { id: "cuenta", texto: "Cuenta", icono: UserRound },
+  { id: "ayuda", texto: "Ayuda", icono: CircleHelp },
 ];
 
 export default function ClientaApp({ yo }: { yo: Yo }) {
@@ -60,6 +63,7 @@ export default function ClientaApp({ yo }: { yo: Yo }) {
           <MiCuenta yo={yo} telefonoInicial={clienta.telefono} />
         </div>
       )}
+      {seccion === "ayuda" && <Ayuda rol="clienta" />}
     </AppShell>
   );
 }
@@ -112,7 +116,7 @@ function Reservar({ diasAnticipacion }: { diasAnticipacion: number }) {
 
   return (
     <div className="space-y-4">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+      <div className="flex min-w-0 gap-2 overflow-x-auto pb-1">
         {dias.map((d) => {
           const disponibles = d.clases
             .filter((c) => !c.pasada && !c.suspendida)
@@ -173,7 +177,7 @@ function ClaseCard({ clase, bloqueo }: { clase: ClaseDelDia; bloqueo: string | n
 
   return (
     <div
-      className={`flex items-center gap-4 rounded-3xl border bg-superficie p-4 transition ${
+      className={`flex min-w-0 items-center gap-3 rounded-3xl border bg-superficie p-3 transition sm:gap-4 sm:p-4 ${
         reservada ? "border-marca-400/70 ring-4 ring-marca-500/10" : "border-borde"
       } ${inactiva ? "opacity-55" : ""}`}
     >
@@ -223,12 +227,14 @@ function ClaseCard({ clase, bloqueo }: { clase: ClaseDelDia; bloqueo: string | n
         ) : (
           <Boton
             icono={CalendarPlus}
+            aria-label="Reservar"
+            className="shrink-0 px-3"
             cargando={cargando}
             disabled={clase.libres === 0 || bloqueo !== null}
             title={bloqueo ?? undefined}
             onClick={() => ejecutar(() => reservar({ turnoId: clase.turnoId, fecha: clase.fecha }), "Clase reservada")}
           >
-            Reservar
+            <span className="hidden sm:inline">Reservar</span>
           </Boton>
         ))}
     </div>

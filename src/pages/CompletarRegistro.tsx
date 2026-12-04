@@ -5,7 +5,7 @@ import { CircleAlert } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import Logo from "../components/Logo";
 import { Boton, Campo, Cargando, mensajeError } from "../ui";
-import { CLAVE_REGISTRO_PENDIENTE } from "./Acceso";
+const CLAVE_REGISTRO_PENDIENTE = "registroPendiente";
 
 export default function CompletarRegistro() {
   const completar = useMutation(api.usuarios.completarRegistro);

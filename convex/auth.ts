@@ -9,11 +9,12 @@ import type { MutationCtx } from "./_generated/server";
 const auth = setupConvexAuth({ component: components.auth });
 export const { signOut, refreshSession, isAuthenticated } = auth;
 
-export const { signUpWithUsernamePassword, signInWithUsernamePassword, changePassword } =
-  setupUsernamePassword(auth, {
-    component: components.authPassword,
-    usernameComponent: components.authUsername,
-  }).attachUserCallbacks({ createUser: internal.usuarios.crearUsuario });
+// El alta pública no se exporta: las cuentas las crea el admin.
+const password = setupUsernamePassword(auth, {
+  component: components.authPassword,
+  usernameComponent: components.authUsername,
+}).attachUserCallbacks({ createUser: internal.usuarios.crearUsuario });
+export const { signInWithUsernamePassword, changePassword } = password;
 
 // `bindMethod` existe en Convex Auth pero sus tipos no se publican (API interna), por eso se declaran acá.
 type CtxMetodo = MutationCtx & {

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "convex/react";
-import { CalendarDays, Clock, Home, NotebookPen, Search, UserRound, Users } from "lucide-react";
+import { CalendarDays, CircleHelp, Clock, Home, NotebookPen, Search, UserRound, Users } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { formatoFecha, formatoFechaCorta, hoy } from "../../../convex/lib/fechas";
@@ -12,13 +12,15 @@ import MiCuenta from "../../components/MiCuenta";
 import { LinkWhatsApp } from "../../components/WhatsApp";
 import { Avatar, Cargando, EstadoBadge, Ocupacion, Tarjeta, Vacio } from "../../ui";
 import type { Yo } from "../../tipos";
+import Ayuda from "../Ayuda";
 
-type Seccion = "inicio" | "agenda" | "alumnas" | "cuenta";
+type Seccion = "inicio" | "agenda" | "alumnas" | "cuenta" | "ayuda";
 const MENU: ItemMenu<Seccion>[] = [
   { id: "inicio", texto: "Inicio", icono: Home },
   { id: "agenda", texto: "Agenda", icono: CalendarDays },
   { id: "alumnas", texto: "Alumnas", icono: Users },
-  { id: "cuenta", texto: "Mi cuenta", icono: UserRound },
+  { id: "cuenta", texto: "Cuenta", icono: UserRound },
+  { id: "ayuda", texto: "Ayuda", icono: CircleHelp },
 ];
 
 export default function ProfeApp({ yo }: { yo: Yo }) {
@@ -39,6 +41,7 @@ export default function ProfeApp({ yo }: { yo: Yo }) {
       {seccion === "agenda" && <AgendaSemanal esAdmin={false} />}
       {seccion === "alumnas" && <Alumnas />}
       {seccion === "cuenta" && <MiCuenta yo={yo} telefonoInicial={yo.profesor.telefono ?? ""} />}
+      {seccion === "ayuda" && <Ayuda rol="profe" />}
     </AppShell>
   );
 }

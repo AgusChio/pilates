@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { obtenerConfig, requerirAdmin } from "./lib/permisos";
+import { crearCuenta } from "./usuarios";
 import { estadoMensualidad } from "./lib/mensualidad";
 import { hoy } from "./lib/fechas";
 import { normalizarDni } from "./lib/util";
@@ -67,22 +68,51 @@ const campos = {
 };
 
 export const crear = mutation({
-  args: campos,
+  args: { ...campos, clave: v.string() },
   handler: async (ctx, datos) => {
     await requerirAdmin(ctx);
     const dni = normalizarDni(datos.dni);
-    if (!datos.nombre.trim() || !dni) throw new ConvexError("Nombre y DNI son obligatorios");
+    const nombre = datos.nombre.trim();
+    if (!nombre || !dni) throw new ConvexError("Nombre y DNI son obligatorios");
     const existe = await ctx.db
       .query("clientas")
       .withIndex("by_dni", (q) => q.eq("dni", dni))
       .unique();
     if (existe) throw new ConvexError(`Ya existe una clienta con DNI ${dni}: ${existe.nombre}`);
-    return await ctx.db.insert("clientas", {
-      ...datos,
-      nombre: datos.nombre.trim(),
+    const id = await ctx.db.insert("clientas", {
+      nombre,
+      telefono: datos.telefono.trim(),
       dni,
+      notas: datos.notas,
       activa: true,
     });
+    try {
+      const userId = await crearCuenta(ctx, { username: dni, nombre, clave: datos.clave, rol: "clienta", clientaId: id });
+      await ctx.db.patch("clientas", id, { userId });
+    } catch (error) {
+      await ctx.db.delete("clientas", id);
+      throw error;
+    }
+    return id;
+  },
+});
+
+/** Para una ficha que todavía no tiene ingreso. */
+export const crearAcceso = mutation({
+  args: { id: v.id("clientas"), clave: v.string() },
+  handler: async (ctx, { id, clave }) => {
+    await requerirAdmin(ctx);
+    const clienta = await ctx.db.get("clientas", id);
+    if (!clienta) throw new ConvexError("No existe la clienta");
+    if (clienta.userId) throw new ConvexError("Ya tiene cuenta");
+    const userId = await crearCuenta(ctx, {
+      username: clienta.dni,
+      nombre: clienta.nombre,
+      clave,
+      rol: "clienta",
+      clientaId: id,
+    });
+    await ctx.db.patch("clientas", id, { userId });
   },
 });
 
