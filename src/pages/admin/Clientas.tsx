@@ -95,7 +95,6 @@ export default function Clientas() {
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <EstadoBadge estado={c.estado} />
                     {c.vencimiento && <span className="text-[11px] text-suave">vence {formatoFechaCorta(c.vencimiento)}</span>}
-                    {!c.userId && <span className="text-[11px] text-suave">sin cuenta</span>}
                   </div>
                 </div>
                 <ChevronRight className="size-4 shrink-0 text-suave" />

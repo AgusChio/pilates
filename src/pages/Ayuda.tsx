@@ -15,13 +15,13 @@ type RolAyuda = "admin" | "profe" | "clienta";
 const COMUN: { icono: LucideIcon; titulo: string; texto: string }[] = [
   {
     icono: ShieldCheck,
-    titulo: "Nadie se registra solo",
-    texto: "La cuenta la crea la administración del estudio. Te pasan el DNI, que es tu usuario, y una clave temporal.",
+    titulo: "El alta la da el estudio",
+    texto: "Nadie se registra solo. Te cargan con tu DNI: ese es el usuario y también la primera clave. Después elegís la tuya.",
   },
   {
     icono: KeyRound,
     titulo: "La primera vez cambiás la clave",
-    texto: "Al entrar con la clave temporal, la app te pide una contraseña nueva de al menos 10 caracteres. La temporal deja de servir.",
+    texto: "La primera vez, la app te pide una contraseña nueva de al menos 10 caracteres. El DNI deja de servir como clave.",
   },
 ];
 
@@ -29,13 +29,13 @@ const POR_ROL: Record<RolAyuda, { icono: LucideIcon; titulo: string; texto: stri
   admin: [
     {
       icono: UserPlus,
-      titulo: "Crear una clienta",
-      texto: "En Clientas, tocá Nueva clienta. Cargá nombre, DNI, teléfono y una clave temporal (puede ser corta, por ejemplo 1234). Pasale esos datos: entra con el DNI y esa clave, y ahí elige la suya.",
+      titulo: "Dar de alta una clienta",
+      texto: "En Clientas, tocá Nueva clienta. Cargá nombre, DNI y teléfono. Con eso ya entra: usuario y primera clave son el DNI, y ahí elige la suya.",
     },
     {
       icono: UserPlus,
-      titulo: "Crear un profe",
-      texto: "En Profes es igual: nombre, DNI y clave temporal. Con eso ve solo sus clases y puede marcar presente o ausente. El teléfono de cada alumna abre WhatsApp.",
+      titulo: "Dar de alta un profe",
+      texto: "En Profes es igual: nombre y DNI. Entra con el DNI, ve solo sus clases y puede marcar presente o ausente. El teléfono de cada alumna abre WhatsApp.",
     },
     {
       icono: KeyRound,
@@ -79,7 +79,7 @@ const POR_ROL: Record<RolAyuda, { icono: LucideIcon; titulo: string; texto: stri
     {
       icono: Phone,
       titulo: "Tu clave",
-      texto: "Si te olvidaste la contraseña, pedile al estudio una clave nueva. No se puede crear otra cuenta con el mismo DNI.",
+      texto: "Si te olvidaste la contraseña, pedile al estudio una clave nueva. No podés darte de alta vos.",
     },
   ],
 };

@@ -42,9 +42,8 @@ export const guardar = mutation({
         .unique();
       if (otro) throw new ConvexError(`Ese DNI ya es de ${otro.nombre}`);
     }
-    if (!id && dni && !clave?.trim()) {
-      const yaHayCuenta = await ctx.runQuery(components.authUsername.public.getUserIdByUsername, { username: dni });
-      if (!yaHayCuenta) throw new ConvexError("Poné una clave temporal para que el profe pueda entrar");
+    if (dni && dni.length < 4 && !actual?.userId) {
+      throw new ConvexError("El DNI tiene que tener al menos 4 números");
     }
 
     const campos = { ...datos, nombre: datos.nombre.trim(), dni };
@@ -62,12 +61,12 @@ export const guardar = mutation({
             rol: user.rol === "admin" ? "admin" : "profe",
           });
         }
-      } else if (clave?.trim()) {
+      } else {
         try {
           const userId = await crearCuenta(ctx, {
             username: dni,
             nombre: datos.nombre.trim(),
-            clave,
+            clave: clave?.trim() || dni,
             rol: "profe",
             profesorId,
           });

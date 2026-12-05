@@ -67,13 +67,15 @@ const campos = {
   notas: v.optional(v.string()),
 };
 
+/** Alta de una clienta. El DNI queda como usuario y como primera clave. */
 export const crear = mutation({
-  args: { ...campos, clave: v.string() },
+  args: campos,
   handler: async (ctx, datos) => {
     await requerirAdmin(ctx);
     const dni = normalizarDni(datos.dni);
     const nombre = datos.nombre.trim();
     if (!nombre || !dni) throw new ConvexError("Nombre y DNI son obligatorios");
+    if (dni.length < 4) throw new ConvexError("El DNI tiene que tener al menos 4 números");
     const existe = await ctx.db
       .query("clientas")
       .withIndex("by_dni", (q) => q.eq("dni", dni))
@@ -87,32 +89,13 @@ export const crear = mutation({
       activa: true,
     });
     try {
-      const userId = await crearCuenta(ctx, { username: dni, nombre, clave: datos.clave, rol: "clienta", clientaId: id });
+      const userId = await crearCuenta(ctx, { username: dni, nombre, clave: dni, rol: "clienta", clientaId: id });
       await ctx.db.patch("clientas", id, { userId });
     } catch (error) {
       await ctx.db.delete("clientas", id);
       throw error;
     }
     return id;
-  },
-});
-
-/** Para una ficha que todavía no tiene ingreso. */
-export const crearAcceso = mutation({
-  args: { id: v.id("clientas"), clave: v.string() },
-  handler: async (ctx, { id, clave }) => {
-    await requerirAdmin(ctx);
-    const clienta = await ctx.db.get("clientas", id);
-    if (!clienta) throw new ConvexError("No existe la clienta");
-    if (clienta.userId) throw new ConvexError("Ya tiene cuenta");
-    const userId = await crearCuenta(ctx, {
-      username: clienta.dni,
-      nombre: clienta.nombre,
-      clave,
-      rol: "clienta",
-      clientaId: id,
-    });
-    await ctx.db.patch("clientas", id, { userId });
   },
 });
 

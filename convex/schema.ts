@@ -48,7 +48,7 @@ export default defineSchema({
   profesores: defineTable({
     nombre: v.string(),
     telefono: v.optional(v.string()),
-    // Con DNI cargado, el profe puede crear su cuenta y queda vinculado.
+    // El DNI es el usuario. Al darlo de alta, la primera clave también es el DNI.
     dni: v.optional(v.string()),
     userId: v.optional(v.id("users")),
     color: v.string(),

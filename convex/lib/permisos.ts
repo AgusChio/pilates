@@ -38,7 +38,7 @@ export async function requerirClienta(ctx: QueryCtx): Promise<{
 }> {
   const user = await requerirUsuario(ctx);
   const clienta = user.clientaId ? await ctx.db.get("clientas", user.clientaId) : null;
-  if (!clienta) throw new ConvexError("Completá tu registro primero");
+  if (!clienta) throw new ConvexError("El estudio todavía no te dio el alta");
   if (!clienta.activa) throw new ConvexError("Tu cuenta está desactivada, consultá en el estudio");
   return { user, clienta };
 }

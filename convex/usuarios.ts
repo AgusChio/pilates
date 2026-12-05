@@ -115,28 +115,7 @@ export const completarRegistro = mutation({
       return;
     }
 
-    const existente = await ctx.db
-      .query("clientas")
-      .withIndex("by_dni", (q) => q.eq("dni", dni))
-      .unique();
-    if (existente?.userId && existente.userId !== user._id) {
-      throw new ConvexError("Ya existe una cuenta con ese DNI");
-    }
-
-    let clientaId;
-    if (existente) {
-      await ctx.db.patch("clientas", existente._id, { userId: user._id, telefono, nombre });
-      clientaId = existente._id;
-    } else {
-      clientaId = await ctx.db.insert("clientas", {
-        nombre,
-        telefono,
-        dni,
-        userId: user._id,
-        activa: true,
-      });
-    }
-    await ctx.db.patch("users", user._id, { clientaId, nombre });
+    throw new ConvexError("El alta la da el estudio. Pediles que te carguen.");
   },
 });
 

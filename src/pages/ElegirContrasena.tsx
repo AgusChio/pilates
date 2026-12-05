@@ -44,7 +44,7 @@ export default function ElegirContrasena({ nombre }: { nombre?: string }) {
             {nombre ? `Hola, ${nombre.split(" ")[0]}` : "Elegí tu contraseña"}
           </h1>
           <p className="mt-1 text-sm text-tenue">
-            Entraste con una clave temporal. Para seguir, elegí una contraseña nueva que solo sepas vos.
+            Para seguir, elegí una contraseña nueva que solo sepas vos. La clave con la que entraste deja de servir.
           </p>
         </div>
         <Campo label="Nueva contraseña" ayuda="Mínimo 10 caracteres">

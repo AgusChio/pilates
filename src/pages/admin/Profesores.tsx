@@ -16,7 +16,7 @@ export default function Profesores() {
   return (
     <div>
       <Titulo
-        subtitulo="Al crear un profe le das el DNI y una clave. Con eso entra a ver sus clases y alumnas."
+        subtitulo="Al dar de alta a un profe, entra con el DNI como usuario y como clave."
         accion={
           <Boton icono={Plus} onClick={() => setEditando("nuevo")}>
             Nuevo profe
@@ -43,10 +43,8 @@ export default function Profesores() {
                     {p.userId ? (
                       <Etiqueta className="!bg-emerald-500/10 !text-emerald-700 dark:!text-emerald-400">
                         <Check className="size-3" />
-                        Con acceso
+                        Entra con su DNI
                       </Etiqueta>
-                    ) : p.dni ? (
-                      <Etiqueta>Falta que cree su cuenta</Etiqueta>
                     ) : (
                       <Etiqueta>Sin DNI cargado</Etiqueta>
                     )}
@@ -80,7 +78,6 @@ function FormProfesor({ profesor, onCerrar }: { profesor: Doc<"profesores"> | nu
   const [color, setColor] = useState(profesor?.color ?? COLORES[0]);
   const [activo, setActivo] = useState(profesor?.activo ?? true);
   const [nuevaClave, setNuevaClave] = useState("");
-  const [clave, setClave] = useState("");
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -93,7 +90,6 @@ function FormProfesor({ profesor, onCerrar }: { profesor: Doc<"profesores"> | nu
           dni: dni.trim() || undefined,
           color,
           activo,
-          clave: profesor?.userId ? undefined : clave.trim() || undefined,
         }),
       "Profe guardado",
     );
@@ -107,23 +103,18 @@ function FormProfesor({ profesor, onCerrar }: { profesor: Doc<"profesores"> | nu
           <input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
         </Campo>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Campo label="DNI" ayuda={profesor?.userId ? undefined : "Es el usuario con el que entra"}>
+          <Campo label="DNI" ayuda={profesor?.userId ? undefined : "Es el usuario y la primera clave. Al entrar, elige la suya."}>
             <input className="input" inputMode="numeric" value={dni} onChange={(e) => setDni(e.target.value)} disabled={!!profesor?.userId} required={!profesor} />
           </Campo>
           <Campo label="Teléfono">
             <input className="input" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
           </Campo>
         </div>
-        {!profesor?.userId && (
-          <Campo label="Clave temporal" ayuda="Se la pasás al profe. Al entrar, elige su contraseña.">
-            <input className="input" autoComplete="off" value={clave} onChange={(e) => setClave(e.target.value)} required={!profesor} minLength={4} />
-          </Campo>
-        )}
         <div className="flex items-start gap-2 rounded-2xl bg-superficie-2 px-4 py-3 text-xs text-tenue">
           <Link2 className="mt-0.5 size-3.5 shrink-0" />
           {profesor?.userId
-            ? "Ya tiene su cuenta. Entra con su DNI y ve sus clases y alumnas."
-            : "Al guardar se crea la cuenta. Nadie puede registrarse solo."}
+            ? "Ya está de alta. Entra con su DNI y ve sus clases y alumnas."
+            : "Al guardar queda de alta. Entra con el DNI y después elige su contraseña."}
         </div>
         <div>
           <span className="label">Color en la agenda</span>
@@ -173,7 +164,7 @@ function FormProfesor({ profesor, onCerrar }: { profesor: Doc<"profesores"> | nu
               icono={Trash2}
               className="!text-red-600 dark:!text-red-400"
               onClick={async () => {
-                if (await confirmar({ titulo: "¿Eliminar profe?", mensaje: "Si tiene cuenta, pierde el acceso de profe.", confirmar: "Eliminar", peligro: true })) {
+                if (await confirmar({ titulo: "¿Eliminar profe?", mensaje: "Si ya entra a la app, pierde ese acceso.", confirmar: "Eliminar", peligro: true })) {
                   if (await ejecutar(() => eliminar({ id: profesor._id }), "Profe eliminado")) onCerrar();
                 }
               }}

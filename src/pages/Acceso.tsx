@@ -15,7 +15,7 @@ const MIN_CLAVE_DEFINITIVA = 8;
 function traducirError(error: string) {
   switch (error) {
     case "USER_NOT_FOUND":
-      return "No hay una cuenta con ese usuario. Pedile al estudio que te la cree.";
+      return "No hay nadie dado de alta con ese DNI. Pedile al estudio que te cargue.";
     case "INVALID_CREDENTIALS":
       return "Usuario o contraseña incorrectos";
     case "BLOQUEADA":
@@ -158,7 +158,7 @@ export default function Acceso() {
             </Boton>
           </form>
           <p className="mt-6 text-center text-xs text-suave">
-            Las cuentas las crea el estudio. Si no tenés clave o te la olvidaste, pedila ahí.
+            El alta la da el estudio. Si no podés entrar o te olvidaste la clave, pedila ahí.
           </p>
         </div>
       </div>

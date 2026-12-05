@@ -103,7 +103,7 @@ export default function Ajustes({ yoId }: { yoId: Id<"users"> }) {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-suave">Para sumar un admin, abrí la ficha de una clienta con cuenta y tocá Hacer admin.</p>
+          <p className="mt-3 text-xs text-suave">Para sumar un admin, abrí la ficha de una clienta y tocá Hacer admin.</p>
         </Tarjeta>
         <div className="space-y-5">
           <Tarjeta>
